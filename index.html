@@ -149,7 +149,8 @@ const STAGES=[   // fy = floor line, l/r = edges, all in pixels of the stage pic
 const STW=960, STX=(W-STW)/2, FLOOR=530;
 let stg=0,STK,STY,LEFT,RIGHT,PLS=[],PIT=null;
 function stageGeom(i){const s=STAGES[i],w=s.w||STW,k=w/ASSETS[s.img].w0;return{w,k,x:(W-w)/2,y:FLOOR-s.fy*k}}
-function setStage(i){stg=i;const s=STAGES[i],G=stageGeom(i);CS=s.cs||1;SC=.75*CS;STK=G.k;STY=G.y;LEFT=G.x+s.l*STK;RIGHT=G.x+s.r*STK;PLS=(s.plats||[]).map(p=>({a:G.x+p.x0*STK,b:G.x+p.x1*STK,y:G.y+p.y*STK,wall:p.open?null:p.wall,side:p.wall}));PIT=s.pit?{a:G.x+s.pit.x0*STK,b:G.x+s.pit.x1*STK,y:G.y+s.pit.y*STK,tl:G.x+s.pit.topL*STK,tr:G.x+s.pit.topR*STK,ty:G.y+s.pit.topY*STK}:null}
+function setStage(i){stg=i;const s=STAGES[i],G=stageGeom(i);CS=s.cs||1;SC=.75*CS;STK=G.k;STY=G.y;LEFT=G.x+s.l*STK;RIGHT=G.x+s.r*STK;PLS=(s.plats||[]).map(p=>{const a=G.x+p.x0*STK,b=G.x+p.x1*STK;return{a:p.wall==='l'&&s.pit?Math.min(a,LEFT-6):a,b:p.wall==='r'&&s.pit?Math.max(b,RIGHT+6):b,ax:a,bx:b,y:G.y+p.y*STK,wall:p.open?null:p.wall,side:p.wall}});   // pit stage: the rock behind each step is solid, so dropping through a step lands on the next one instead of falling off the side
+  PIT=s.pit?{a:G.x+s.pit.x0*STK,b:G.x+s.pit.x1*STK,y:G.y+s.pit.y*STK,tl:G.x+s.pit.topL*STK,tr:G.x+s.pit.topR*STK,ty:G.y+s.pit.topY*STK}:null}
 setStage(0);
 
 /* ---------- sound ---------- */
@@ -446,7 +447,7 @@ function update(dt){
     else f.ground=false;
     if(PIT){   // side walls: nobody leaves the island by the sides (only the pool, or straight up off the screen, is a KO); plus each step's outer riser
       if(f.x<LEFT){f.x=LEFT;if(f.vx<0)f.vx=0} if(f.x>RIGHT){f.x=RIGHT;if(f.vx>0)f.vx=0}
-      if(f.ground&&f.plat){const p=f.plat;if(p.wall==='l'&&f.x<p.a+10*STK){f.x=p.a+10*STK;if(f.vx<0)f.vx=0}if(p.wall==='r'&&f.x>p.b-10*STK){f.x=p.b-10*STK;if(f.vx>0)f.vx=0}}
+      if(f.ground&&f.plat){const p=f.plat;if(p.wall==='l'&&f.x<p.ax+10*STK){f.x=p.ax+10*STK;if(f.vx<0)f.vx=0}if(p.wall==='r'&&f.x>p.bx-10*STK){f.x=p.bx-10*STK;if(f.vx>0)f.vx=0}}
     }else if(!over&&prevY>=FLOOR&&f.jumps>1)f.jumps=1;
     /* ring out */
     if(f.x<-110||f.x>W+110||f.y>H+200||(f.y<-250&&f.busy)||(PIT&&f.y>PIT.y)){
