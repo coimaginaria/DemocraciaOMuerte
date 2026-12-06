@@ -143,8 +143,8 @@ const STAGES=[   // fy = floor line, l/r = edges, all in pixels of the stage pic
   plats:[{x0:240,x1:1150,y:454},{x0:360,x1:1034,y:379},{x0:460,x1:920,y:314},{x0:250,x1:375,y:282}]},
  {name:'Balneario Ojo de Agua',img:'stage_ojo',sky:'sky',w:1000,fy:505,l:25,r:942},
  {name:'Crucitas',img:'stage_crux',sky:'sky',w:960,fy:578,l:30,r:1205,cs:.75,narcos:true,special:true,   // open-pit mine: terraces down both sides, no floor: the turquoise pool in the middle is instant death; you respawn on the highest terrace
-  plats:[{x0:15,x1:320,y:250,wall:'l',open:1},{x0:95,x1:400,y:324,wall:'l'},{x0:170,x1:470,y:387,wall:'l'},{x0:210,x1:510,y:457,wall:'l'},{x0:265,x1:566,y:520,wall:'l'},
-         {x0:914,x1:1219,y:250,wall:'r',open:1},{x0:834,x1:1139,y:324,wall:'r'},{x0:764,x1:1064,y:387,wall:'r'},{x0:724,x1:1024,y:457,wall:'r'},{x0:668,x1:969,y:520,wall:'r'}],
+  plats:[{x0:15,x1:320,y:250,wall:'l'},{x0:95,x1:400,y:324,wall:'l'},{x0:170,x1:470,y:387,wall:'l'},{x0:210,x1:510,y:457,wall:'l'},{x0:265,x1:566,y:520,wall:'l'},
+         {x0:914,x1:1219,y:250,wall:'r'},{x0:834,x1:1139,y:324,wall:'r'},{x0:764,x1:1064,y:387,wall:'r'},{x0:724,x1:1024,y:457,wall:'r'},{x0:668,x1:969,y:520,wall:'r'}],
   pit:{x0:566,x1:668,y:560,topL:300,topR:934,topY:250}}];   // w = drawn width; plats = the pyramid's tiers + the crashed 4Runner's roof: you pass up through them and land on top, ↓ drops you down one tier
 const STW=960, STX=(W-STW)/2, FLOOR=530;
 let stg=0,STK,STY,LEFT,RIGHT,PLS=[],PIT=null;
@@ -376,7 +376,7 @@ function update(dt){
   fx.forEach(e=>e.t+=dt);fx=fx.filter(e=>e.t<(e.k==='label'?1:e.k==='ko'?.9:.22));
   if(mode!=='fight')return;
   if(hitstop>0){hitstop-=dt;return}
-  if(STAGES[stg].narcos&&!narcoDone&&F[1].cpu&&time>=30){   // Crucitas, against the CPU: after 30 s two narcos drop from the sky
+  if(STAGES[stg].narcos&&!narcoDone&&F[1].cpu&&time>=10){   // Crucitas, against the CPU: after 10 s two narcos drop from the sky
     narcoDone=true;
     [['x',PLS[0]],['y',PLS[5]]].forEach(([id,p])=>{const n=new Fighter(id,0,1,true);n.dmg=40;n.spawn((p.a+p.b)/2,p.a<W/2?-1:1,false);Object.assign(n,{y:-70,vy:0,ground:false,plat:null,inv:.4,face:p.a<W/2?1:-1});N.push(n)})}
   [...F,...N].forEach((f,i)=>{
@@ -444,7 +444,8 @@ function update(dt){
     }
     if(land!==null){f.y=land;f.vy=0;f.ground=true;f.jumps=2;f.plat=landP}
     else f.ground=false;
-    if(PIT){   // the lower steps' outer riser blocks you; the top terraces are open to the sides: walk or get launched off and it's a KO
+    if(PIT){   // side walls: nobody leaves the island by the sides (only the pool, or straight up off the screen, is a KO); plus each step's outer riser
+      if(f.x<LEFT){f.x=LEFT;if(f.vx<0)f.vx=0} if(f.x>RIGHT){f.x=RIGHT;if(f.vx>0)f.vx=0}
       if(f.ground&&f.plat){const p=f.plat;if(p.wall==='l'&&f.x<p.a+10*STK){f.x=p.a+10*STK;if(f.vx<0)f.vx=0}if(p.wall==='r'&&f.x>p.b-10*STK){f.x=p.b-10*STK;if(f.vx>0)f.vx=0}}
     }else if(!over&&prevY>=FLOOR&&f.jumps>1)f.jumps=1;
     /* ring out */
