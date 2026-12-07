@@ -143,9 +143,9 @@ const STAGES=[   // fy = floor line, l/r = edges, all in pixels of the stage pic
   plats:[{x0:240,x1:1150,y:454},{x0:360,x1:1034,y:379},{x0:460,x1:920,y:314},{x0:250,x1:375,y:282}]},
  {name:'Balneario Ojo de Agua',img:'stage_ojo',sky:'sky',w:1000,fy:505,l:25,r:942},
  {name:'Crucitas',img:'stage_crux',sky:'sky',w:960,fy:578,l:30,r:1205,cs:.75,narcos:true,special:true,   // open-pit mine: terraces down both sides, no floor: the turquoise pool in the middle is instant death; you respawn on the highest terrace
-  plats:[{x0:15,x1:320,y:250,wall:'l'},{x0:95,x1:400,y:324,wall:'l'},{x0:170,x1:470,y:387,wall:'l'},{x0:210,x1:510,y:457,wall:'l'},{x0:265,x1:592,y:520,wall:'l'},
-         {x0:914,x1:1219,y:250,wall:'r'},{x0:834,x1:1139,y:324,wall:'r'},{x0:764,x1:1064,y:387,wall:'r'},{x0:724,x1:1024,y:457,wall:'r'},{x0:643,x1:969,y:520,wall:'r'}],
-  pit:{x0:592,x1:643,y:560,topL:300,topR:934,topY:250}}];   // w = drawn width; plats = the pyramid's tiers + the crashed 4Runner's roof: you pass up through them and land on top, ↓ drops you down one tier
+  plats:[{x0:15,x1:320,y:250,wall:'l'},{x0:95,x1:400,y:324,wall:'l'},{x0:170,x1:470,y:387,wall:'l'},{x0:210,x1:510,y:457,wall:'l'},{x0:265,x1:566,y:520,wall:'l'},
+         {x0:914,x1:1219,y:250,wall:'r'},{x0:834,x1:1139,y:324,wall:'r'},{x0:764,x1:1064,y:387,wall:'r'},{x0:724,x1:1024,y:457,wall:'r'},{x0:668,x1:969,y:520,wall:'r'}],
+  pit:{x0:566,x1:668,y:560,topL:300,topR:934,topY:250}}];   // w = drawn width; plats = the pyramid's tiers + the crashed 4Runner's roof: you pass up through them and land on top, ↓ drops you down one tier
 const STW=960, STX=(W-STW)/2, FLOOR=530;
 let stg=0,STK,STY,LEFT,RIGHT,PLS=[],PIT=null;
 function stageGeom(i){const s=STAGES[i],w=s.w||STW,k=w/ASSETS[s.img].w0;return{w,k,x:(W-w)/2,y:FLOOR-s.fy*k}}
@@ -446,10 +446,8 @@ function update(dt){
     }
     if(land!==null){f.y=land;f.vy=0;f.ground=true;f.jumps=2;f.plat=landP}
     else f.ground=false;
-    if(PIT){   // side walls: nobody leaves the island by the sides (only the pool, or straight up off the screen, is a KO); plus each step's outer riser
-      let hitW=false;if(f.x<LEFT){f.x=LEFT;if(f.vx<0){f.vx=0;hitW=true}} if(f.x>RIGHT){f.x=RIGHT;if(f.vx>0){f.vx=0;hitW=true}}
-      if(f.ground&&f.plat){const p=f.plat;if(p.wall==='l'&&f.x<p.ax+10*STK){f.x=p.ax+10*STK;if(f.vx<0){f.vx=0;hitW=true}}if(p.wall==='r'&&f.x>p.bx-10*STK){f.x=p.bx-10*STK;if(f.vx>0){f.vx=0;hitW=true}}}
-      if(hitW&&f.state==='launched'){f.state='hurt';f.spin=0}
+    if(PIT){   // the sides are open like on every other stage (walk off, or get knocked out); only the rock face behind each step stops someone who is walking
+      if(f.ground&&f.plat&&f.state!=='launched'&&f.state!=='hurt'){const p=f.plat;if(p.wall==='l'&&f.x<p.ax+10*STK){f.x=p.ax+10*STK;if(f.vx<0)f.vx=0}if(p.wall==='r'&&f.x>p.bx-10*STK){f.x=p.bx-10*STK;if(f.vx>0)f.vx=0}}
     }else if(!over&&prevY>=FLOOR&&f.jumps>1)f.jumps=1;
     /* ring out */
     if(f.x<-110||f.x>W+110||f.y>H+200||(f.y<-250&&f.busy)||(PIT&&f.y>PIT.y)){
