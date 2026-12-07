@@ -211,7 +211,8 @@ const RIVALS={s:['p','h','t'],m:['p','h','t'],r:['p','h','t'],h:['s','m','r','t'
 const RIVAL_DEFAULT={s:'p',m:'p',r:'p',h:'r',p:'s',t:'p'};
 function rivalFor(hero){const o=RIVALS[hero];return o[Math.random()*o.length|0]}   // 'Rival al azar': any of the characters this one can pick
 function pickRival(hero){pend=hero;mode='rival';menu=ROSTER.findIndex(r=>r.id===RIVAL_DEFAULT[hero])}   // hero chosen -> now the rival (against the CPU)
-function pickStage(hero,online,rival){pend=hero;pendRival=rival||rivalFor(hero);pendOnline=!!online;sel=Math.min(stg,NSEL-1);mode='stage';pop={t0:performance.now(),st:(online||CRUX<0)?2:0}}   // hero chosen -> now the stage
+function pickStage(hero,online,rival){pend=hero;pendRival=rival||rivalFor(hero);pendOnline=!!online;sel=Math.min(stg,NSEL-1);mode='stage';pop={t0:0,st:2}}   // hero chosen -> now the stage
+function leaveOver(){mode='title';if(CRUX>=0&&!pendOnline&&!STAGES[stg].special)pop={t0:0,st:1,open:performance.now()}}   // after a match: the new-level pop-up
 function confirmStage(){setStage(sel);start(pend,pendRival,pendOnline)}
 function confirmHero(i){
   if(mode==='rival'){
@@ -289,6 +290,8 @@ function selAt(e){
 cv.addEventListener('pointerdown',e=>{
   window.focus();cv.focus();
   audio();
+  if(mode==='title'&&pop.st===1){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H,inb=(b)=>x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3];
+    if(inb(CLOSE)||x<PB.x||x>PB.x+PB.w||y<PB.y||y>PB.y+PB.h)pop.st=2;else{pop.st=2;sel=CRUX;confirmStage()}return}
   if(mode==='title'||mode==='select'||mode==='rival'){const i=selAt(e);if(i<0)return;
     /* phone: first tap shows the character, second tap picks it. Mouse: one click picks */
     if(e.pointerType==='touch'&&i!==menu)menu=i;else{menu=i;confirmHero(i)}}
@@ -296,7 +299,7 @@ cv.addEventListener('pointerdown',e=>{
     if(inb(CLOSE)||x<PB.x||x>PB.x+PB.w||y<PB.y||y>PB.y+PB.h)pop.st=2;else{sel=CRUX;confirmStage()}}
   else if(mode==='stage'){const i=stageAt(e);if(i<0){if(TOUCH&&(e.clientY-cv.getBoundingClientRect().top)/cv.getBoundingClientRect().height*H>600)pressed.Escape=true;return}sel=i;confirmStage()}
   else if(mode==='over'){
-    if(!NET.role)mode='title';else if(NET.role==='host'&&performance.now()-overAt>700)hostPick()}
+    if(!NET.role)leaveOver();else if(NET.role==='host'&&performance.now()-overAt>700)hostPick()}
 });
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;if(mode==='title'||mode==='select'||mode==='rival'){const i=selAt(e);if(i>=0)menu=i}else if(mode==='stage'){const i=stageAt(e);if(i>=0)sel=i}});
 let wheelAt=0;
@@ -583,6 +586,7 @@ function draw(){
   g.restore();
   touchUI.style.visibility=(mode==='fight'||mode==='over')?'visible':'hidden';   // the thumbs' buttons only matter in the fight
   if(mode==='title'||mode==='select'||mode==='rival')drawSelect();else if(mode==='stage')drawStageSel();else if(mode==='lobby')drawLobby();else drawHUD();
+  if(mode==='title'&&pop.st===1)drawPop();
   if(mode==='over'){
     g.fillStyle='#14091caa';g.fillRect(0,230,W,230);
     text('¡GANA '+winner.c.short+'!',W/2,300,56,'#ffe25a');
@@ -723,7 +727,8 @@ let last=0,acc=0;
 function step(){
   if(NET.role==='guest'&&(mode==='fight'||mode==='over'))return guestStep();
   if(pressed.KeyM)muted=!muted;
-  if(pressed.Escape){if(NET.role)netLeave();else if(mode==='stage'&&pop.st===1){pop.st=2}else mode='title'}
+  if(pressed.Escape){if(NET.role)netLeave();else if((mode==='stage'||mode==='title')&&pop.st===1){pop.st=2;delete pressed.Escape}else mode='title'}
+  if(mode==='title'&&pop.st===1){if(pressed.Enter||pressed.Space){for(const k in pressed)delete pressed[k];pop.st=2;sel=CRUX;confirmStage()}else for(const k in pressed)delete pressed[k]}
   if(mode==='stage'&&pop.st===0&&performance.now()-pop.t0>1500){pop.st=1;pop.open=performance.now()}
   if(mode==='title'||mode==='select'||mode==='rival'){
     if(menu>=nItems())menu=0;
@@ -740,7 +745,7 @@ function step(){
     if(pressed.ArrowUp&&sel-ROW>=0)sel-=ROW;
     if(pressed.ArrowDown&&sel+ROW<NSEL)sel=Math.min(sel+ROW,NSEL-1);
     if(pressed.Enter||pressed.Space){for(const k in pressed)delete pressed[k];confirmStage()}
-  }else if(mode==='over'&&performance.now()-overAt>700&&(pressed.Enter||pressed.Space)){if(NET.role==='host')hostPick();else mode='title'}
+  }else if(mode==='over'&&performance.now()-overAt>700&&(pressed.Enter||pressed.Space)){if(NET.role==='host')hostPick();else leaveOver()}
   update(1/60);
   for(const k in pressed)delete pressed[k];
 }
