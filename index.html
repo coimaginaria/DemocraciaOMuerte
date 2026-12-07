@@ -126,7 +126,7 @@ ASSETS.y_pick={"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAACC4AAAEkCAY
 <script>
 "use strict";
 const cv=document.getElementById('c'),g=cv.getContext('2d');
-let SC=.75,CS=1,N=[],narcoDone=false;const W=1280,H=720,GRAV=1900;   // CS: character scale of the current stage (1 everywhere except Crucitas)
+let SC=.75,CS=1,N=[],narcoDone=false,narcoAt=10;const W=1280,H=720,GRAV=1900;   // CS: character scale of the current stage (1 everywhere except Crucitas)
 const foes=f=>[...F,...N].filter(t=>t!==f&&t.out<=0&&t.stocks>0);   // everyone against everyone
 const IMG={};
 let loaded=0;const keys=Object.keys(ASSETS).filter(k=>ASSETS[k].src);   // r_swing is timing data, not a picture
@@ -245,7 +245,7 @@ const TW=200,TH=112,GAPX=24,ROW=4;   // stage cards: two rows (ROW per row, the 
 const SX=i=>{const r=Math.floor(i/ROW),cnt=Math.min(ROW,NSEL-r*ROW),c=i-r*ROW;return (W-(cnt*TW+(cnt-1)*GAPX))/2+c*(TW+GAPX)},SY=i=>140+Math.floor(i/ROW)*(TH+78);
 function start(hero,rival,online){
   F=[new Fighter(hero,430,1,false),new Fighter(rival,850,-1,!online)];
-  shots=[];fx=[];shake=0;winner=null;mode='fight';time=0;hitstop=0;N=[];narcoDone=false;
+  shots=[];fx=[];shake=0;winner=null;mode='fight';time=0;hitstop=0;N=[];narcoDone=false;narcoAt=10;
   if(online&&typeof netStart==='function')netStart();
 }
 
@@ -381,8 +381,9 @@ function update(dt){
   fx.forEach(e=>e.t+=dt);fx=fx.filter(e=>e.t<(e.k==='label'?1:e.k==='ko'?.9:.22));
   if(mode!=='fight')return;
   if(hitstop>0){hitstop-=dt;return}
-  if(STAGES[stg].narcos&&!narcoDone&&F[1].cpu&&time>=10){   // Crucitas, against the CPU: after 10 s two narcos drop from the sky
-    narcoDone=true;
+  if(STAGES[stg].narcos&&F[1].cpu&&narcoAt===null&&N.every(n=>n.gone))narcoAt=time+30;   // both narcos dead: the next pair comes 30 s later, again and again
+  if(STAGES[stg].narcos&&F[1].cpu&&narcoAt!==null&&time>=narcoAt){   // Crucitas, against the CPU: after 10 s two narcos drop from the sky
+    narcoDone=true;narcoAt=null;N=[];
     [['x',PLS[0]],['y',PLS[5]]].forEach(([id,p])=>{const n=new Fighter(id,0,1,true);n.dmg=40;n.spawn((p.a+p.b)/2,p.a<W/2?-1:1,false);Object.assign(n,{y:-70,vy:0,ground:false,plat:null,inv:.4,face:p.a<W/2?1:-1});N.push(n)})}
   [...F,...N].forEach((f,i)=>{
     const o=i<2?F[1-i]:(foes(f).sort((a,b)=>Math.abs(a.x-f.x)-Math.abs(b.x-f.x))[0]||F[0]);
