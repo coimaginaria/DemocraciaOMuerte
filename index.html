@@ -363,6 +363,7 @@ function damage(v,dir,dmg,kb,scale){
   v.state=k>720?'launched':'hurt';v.t=0;v.spin=0;v.stun=Math.min(1.1,.18+k/1900);v.flash=.1;v.face=-dir;v.inv=.22;v.jumps=Math.max(v.jumps,1);
   hitstop=.06;shake=Math.max(shake,Math.min(16,k/60));
   fx.push({k:'hit',x:v.x-dir*20,y:v.y-110,t:0});
+  if(v.c.npc){v.stocks=0;v.gone=true;v.out=1.3;fx.push({k:'ko',x:Math.max(60,Math.min(W-60,v.x)),y:Math.max(90,Math.min(H-60,v.y-80)),t:0});shake=14;tone(800,.4,'square',.1,-700)}
   tone(150,.16,'sawtooth',.14,-100);tone(700,.07,'square',.05,-400);
   return true;
 }
