@@ -1004,5 +1004,20 @@ leaveBtn.onclick=netLeave;
 requestAnimationFrame(loop);
 </script>
 <script>if('serviceWorker' in navigator&&!window.Capacitor&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>/* install-to-home-screen button (title screen, top-right corner) */
+(function(){if(window.Capacitor||!/^https?:/.test(location.protocol))return;
+var std=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(std)return;
+var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),dp=null;
+var b=document.createElement('button');b.id='instBtn';b.textContent='\u2B07 Crear Acceso Directo';
+b.style.cssText='position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:5;display:none;padding:6px 10px;font:bold 13px/1 monospace;letter-spacing:1px;color:#ffd84a;background:rgba(11,24,48,.82);border:2px solid #ffd84a;border-radius:4px;cursor:pointer';
+var tip=document.createElement('div');tip.style.cssText='position:fixed;top:44px;right:8px;z-index:6;display:none;max-width:240px;padding:10px 12px;font:13px/1.35 sans-serif;color:#fff;background:#0b1830;border:2px solid #ffd84a;border-radius:6px';
+tip.innerHTML='Para crear el acceso directo: tocá <b>Compartir</b> y luego <b>Agregar a inicio</b>.';
+document.body.appendChild(b);document.body.appendChild(tip);
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
+addEventListener('appinstalled',function(){dp=null;b.remove();tip.remove();b=null});
+b.onclick=function(ev){ev.stopPropagation();if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null})}else tip.style.display=tip.style.display==='none'?'block':'none'};
+['pointerdown','pointerup','click'].forEach(function(n){b.addEventListener(n,function(e){e.stopPropagation()})});
+setInterval(function(){if(!b)return;var on=(typeof mode!=='undefined'&&mode==='title')&&(dp||ios);b.style.display=on?'block':'none';if(!on)tip.style.display='none'},400)})();
+</script>
 </body>
 </html>
