@@ -1019,13 +1019,5 @@ b.onclick=function(ev){ev.stopPropagation();if(dp){dp.prompt();dp.userChoice.fin
 ['pointerdown','pointerup','click'].forEach(function(n){b.addEventListener(n,function(e){e.stopPropagation()})});
 setInterval(function(){if(!b)return;var on=(typeof mode!=='undefined'&&mode==='title')&&(dp||ios);b.style.display=on?'block':'none';if(!on)tip.style.display='none'},400)})();
 </script>
-<div id="rotHint" style="display:none"><div class="rp"></div><div class="rt">GIRÁ EL TELÉFONO</div><div class="rs">Este juego se juega de lado</div></div>
-<style>#rotHint{position:fixed;inset:0;z-index:99;background:#0b1830;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:PX,"Courier New",monospace}
-#rotHint .rp{width:64px;height:112px;border:6px solid #ffd84a;border-radius:10px;margin-bottom:34px;animation:rotph 2.4s ease-in-out infinite;position:relative}
-#rotHint .rp:after{content:"";position:absolute;left:50%;bottom:6px;width:14px;height:6px;margin-left:-7px;background:#ffd84a;border-radius:3px}
-#rotHint .rt{color:#ffd84a;font-weight:700;font-size:26px;letter-spacing:2px;text-shadow:3px 3px 0 #c8372d}
-#rotHint .rs{color:#fff;font:15px/1.4 PS,"Courier New",monospace;margin-top:14px}
-@keyframes rotph{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
-@media (orientation:portrait) and (pointer:coarse){#rotHint{display:flex!important}}</style>
 </body>
 </html>
