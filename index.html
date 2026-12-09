@@ -812,10 +812,12 @@ function loop(ts){
 const PEER_OPTS={};                       // default: free PeerJS cloud (only used to find each other)
 const PREFIX='democracia-o-muerte-v1-', ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const FKEYS=['id','x','y','face','state','t','anim','dmg','stocks','out','inv','flash','spin','sf','frame','fired','cool','ground'];
+let SAVED_ROOM=null;try{SAVED_ROOM=JSON.parse(sessionStorage.getItem('dom_room')||'null')}catch(e){}
 const NET={role:null,peer:null,conn:null,sfx:[]};
 const netBox=document.getElementById('net'),leaveBtn=document.getElementById('leave');
 
 function netReset(){
+  try{sessionStorage.removeItem('dom_room')}catch(e){}
   clearInterval(NET.beat);clearTimeout(NET.wait);clearInterval(NET.rs);blocked=null;
   const p=NET.peer,c=NET.conn;
   Object.assign(NET,{role:null,peer:null,conn:null,sfx:[],n:0,seenN:0,lastSeen:0,lastSnap:0,rtt:null,
@@ -896,27 +898,42 @@ function lagText(){return NET.rtt==null?'Midiendo la conexión…':'Retraso de l
 function lagLine(){const p=el('p',lagText(),'small');p.id='lag';return p}
 
 /* ----- room creator (J1) ----- */
-function createRoom(){
+function createRoom(keep,tries){
   netReset();NET.role='host';
   panel('JUGAR EN LÍNEA',[el('p','Creando la sala…'),btn('Cancelar',openOnline)]);
-  const code=Array.from({length:5},()=>ABC[Math.random()*ABC.length|0]).join('');
+  const code=keep||Array.from({length:5},()=>ABC[Math.random()*ABC.length|0]).join('');
   const p=NET.peer=new Peer(PREFIX+code,PEER_OPTS);
   NET.wait=setTimeout(()=>{if(NET.peer===p)netFail('No se pudo conectar con el servidor. Revisá tu internet e intentá de nuevo.')},15000);
   let opened=false;
   p.on('open',()=>{if(NET.peer!==p||NET.conn)return;clearTimeout(NET.wait);opened=true;
-    panel('TU CÓDIGO',[el('div',code,'code'),el('p','Mandáselo a la otra persona. Esperando que se una…'),btn('Cancelar',openOnline)])});
+    try{sessionStorage.setItem('dom_room',JSON.stringify({c:code,t:Date.now()}))}catch(e){}
+    const cp=btn('Copiar código',()=>copyCode(code,cp));
+    panel('TU CÓDIGO',[el('div',code,'code'),el('p','Mandáselo a la otra persona. Esperando que se una…'),cp,btn('Mandar por WhatsApp',()=>{open('https://wa.me/?text='+encodeURIComponent('Jugá conmigo Democracia o Muerte: entrá a dom506.store > Jugar en línea > Unirme con un código. Código: '+code),'_blank')}),btn('Cancelar',openOnline)])});
   p.on('connection',c=>{
     if(NET.peer!==p)return;
     if(NET.conn){c.on('open',()=>{c.send({t:'full',n:1});setTimeout(()=>c.close(),500)});return}
-    NET.conn=c;wire(c);c.on('open',()=>{if(NET.conn===c)heartbeat()});
+    NET.conn=c;try{sessionStorage.removeItem('dom_room')}catch(e){}wire(c);c.on('open',()=>{if(NET.conn===c)heartbeat()});
   });
   p.on('disconnected',()=>{if(NET.peer===p&&!p.destroyed)setTimeout(()=>{if(NET.peer===p&&!p.destroyed&&p.disconnected)p.reconnect()},1500)});
   p.on('error',e=>{if(NET.peer!==p||(NET.conn&&NET.conn.open))return;
-    if(e.type==='unavailable-id')return createRoom();
+    if(e.type==='unavailable-id'){if(keep){if((tries||0)<10)return setTimeout(()=>{if(NET.peer===p||!NET.peer)createRoom(keep,(tries||0)+1)},3000);return createRoom()}return createRoom()}
     if(opened&&['network','socket-error','socket-closed','server-error'].includes(e.type))return;   // reconnects below
     if(NET.conn){NET.conn=null;return}
     netFail('No se pudo conectar con el servidor. Revisá tu internet e intentá de nuevo.')});
 }
+function copyCode(code,b){
+  const ok=()=>{b.textContent='¡Copiado!';setTimeout(()=>{b.textContent='Copiar código'},1500)};
+  const old=()=>{const t=document.createElement('textarea');t.value=code;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){}t.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(ok,old);else old();
+}
+/* coming back from WhatsApp: wake the connection to the server right away */
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)return;const p=NET.peer;
+  if(p&&!p.destroyed&&p.disconnected){try{p.reconnect()}catch(e){}}
+});
+/* if the phone dropped the page while the code was out, make the same room again */
+(function(){const s=SAVED_ROOM;
+  if(s&&s.c&&Date.now()-s.t<15*60000)setTimeout(()=>createRoom(s.c,0),900)})();
 function hostPick(){
   lobby();NET.round++;NET.hid=null;NET.waitG=false;
   reliable({t:'lobby',r:NET.round});
