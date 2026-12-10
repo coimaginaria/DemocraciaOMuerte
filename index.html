@@ -107,7 +107,7 @@ ASSETS.t_hand={"p": [[119.82649275362319, -159.0], [140.8264927536232, -138.0], 
 /*UI*/
 ASSETS.ui_logo={"src": "assets/ui_logo.webp?v=1", "w": 600, "h": 157};
 ASSETS.ui_header={"src": "assets/ui_header.webp?v=1", "w": 514, "h": 54};
-ASSETS.ui_online={"src": "assets/ui_online.webp?v=1", "w": 265, "h": 38};
+ASSETS.ui_online={"src": "assets/ui_retar.webp?v=1", "w": 265, "h": 38};
 ASSETS.ui_header_rival={"src": "assets/ui_header_rival.webp?v=1", "w": 394, "h": 54};
 ASSETS.ui_random={"src": "assets/ui_random.webp?v=1", "w": 245, "h": 30};
 ASSETS.ui_cpu={"src": "assets/ui_cpu.webp?v=1", "w": 65, "h": 30};
@@ -822,6 +822,7 @@ function loop(ts){
 const PEER_OPTS={};                       // default: free PeerJS cloud (only used to find each other)
 const PREFIX='democracia-o-muerte-v1-', ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const FKEYS=['id','x','y','face','state','t','anim','dmg','stocks','out','inv','flash','spin','sf','frame','fired','cool','ground'];
+let LINK_ROOM=(new URLSearchParams(location.search).get('sala')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(LINK_ROOM.length!==5)LINK_ROOM='';
 let SAVED_ROOM=null;try{SAVED_ROOM=JSON.parse(sessionStorage.getItem('dom_room')||'null')}catch(e){}
 const NET={role:null,peer:null,conn:null,sfx:[]};
 const netBox=document.getElementById('net'),leaveBtn=document.getElementById('leave');
@@ -863,9 +864,9 @@ function netLeave(){
 function netFail(msg){netReset();lobby();panel('JUGAR EN LÍNEA',[el('p',msg),btn('Volver',openOnline),btn('Menú principal',netLeave)])}
 function openOnline(){
   netReset();lobby();
-  panel('JUGAR EN LÍNEA',[
-    el('p','Uno contra uno, cada quien en su dispositivo. Cada quien elige su personaje; quien crea la sala elige el escenario.'),
-    btn('Crear sala',createRoom),btn('Unirme con un código',()=>joinScreen()),btn('Volver',netLeave)]);
+  panel('RETAR A UN AMIGO',[
+    el('p','Uno contra uno, cada quien en su dispositivo. Creás el reto, le mandás el link y listo. Cada quien elige su personaje; quien crea el reto elige el escenario.'),
+    btn('Crear reto',()=>createRoom()),btn('Tengo un código',()=>joinScreen()),btn('Volver',netLeave)]);
 }
 
 /* ----- messages ----- */
@@ -917,8 +918,9 @@ function createRoom(keep,tries){
   let opened=false;
   p.on('open',()=>{if(NET.peer!==p||NET.conn)return;clearTimeout(NET.wait);opened=true;
     try{sessionStorage.setItem('dom_room',JSON.stringify({c:code,t:Date.now()}))}catch(e){}
-    const cp=btn('Copiar código',()=>copyCode(code,cp));
-    panel('TU CÓDIGO',[el('div',code,'code'),el('p','Mandáselo a la otra persona. Esperando que se una…'),cp,btn('Mandar por WhatsApp',()=>{open('https://wa.me/?text='+encodeURIComponent('Jugá conmigo Democracia o Muerte: entrá a dom506.store > Jugar en línea > Unirme con un código. Código: '+code),'_blank')}),btn('Cancelar',openOnline)])});
+    const link=location.origin+location.pathname+'?sala='+code;
+    const cp=btn('Copiar link',()=>copyCode(link,cp,'Copiar link'));
+    panel('TU RETO ESTÁ LISTO',[el('p','Mandale este link a tu amigo. Al abrirlo entra directo a tu sala.'),cp,btn('Mandar por WhatsApp',()=>{open('https://wa.me/?text='+encodeURIComponent('Te reto a pelear en Democracia o Muerte 🥊 Entrá acá: '+link),'_blank')}),el('p','Si prefiere escribirlo, el código es:','small'),el('div',code,'code'),el('p','Esperando que se una…','small'),btn('Cancelar',openOnline)])});
   p.on('connection',c=>{
     if(NET.peer!==p)return;
     if(NET.conn){c.on('open',()=>{c.send({t:'full',n:1});setTimeout(()=>c.close(),500)});return}
@@ -931,8 +933,8 @@ function createRoom(keep,tries){
     if(NET.conn){NET.conn=null;return}
     netFail('No se pudo conectar con el servidor. Revisá tu internet e intentá de nuevo.')});
 }
-function copyCode(code,b){
-  const ok=()=>{b.textContent='¡Copiado!';setTimeout(()=>{b.textContent='Copiar código'},1500)};
+function copyCode(code,b,lab){
+  const ok=()=>{b.textContent='¡Copiado!';setTimeout(()=>{b.textContent=lab||'Copiar código'},1500)};
   const old=()=>{const t=document.createElement('textarea');t.value=code;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){}t.remove()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(ok,old);else old();
 }
@@ -942,6 +944,7 @@ document.addEventListener('visibilitychange',()=>{
   if(p&&!p.destroyed&&p.disconnected){try{p.reconnect()}catch(e){}}
 });
 /* if the phone dropped the page while the code was out, make the same room again */
+if(LINK_ROOM){try{history.replaceState(null,'',location.pathname)}catch(e){};setTimeout(()=>joinRoom(LINK_ROOM),900);SAVED_ROOM=null}
 (function(){const s=SAVED_ROOM;
   if(s&&s.c&&Date.now()-s.t<15*60000)setTimeout(()=>createRoom(s.c,0),900)})();
 function hostPick(){
