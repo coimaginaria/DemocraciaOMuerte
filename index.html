@@ -107,7 +107,7 @@ ASSETS.t_hand={"p": [[119.82649275362319, -159.0], [140.8264927536232, -138.0], 
 /*UI*/
 ASSETS.ui_logo={"src": "assets/ui_logo.webp?v=1", "w": 600, "h": 157};
 ASSETS.ui_header={"src": "assets/ui_header.webp?v=1", "w": 514, "h": 54};
-ASSETS.ui_online={"src": "assets/ui_retar.webp?v=2", "w": 265, "h": 38};
+ASSETS.ui_online={"src": "assets/ui_retar.webp?v=3", "w": 265, "h": 38};
 ASSETS.ui_header_rival={"src": "assets/ui_header_rival.webp?v=1", "w": 394, "h": 54};
 ASSETS.ui_random={"src": "assets/ui_random.webp?v=1", "w": 245, "h": 30};
 ASSETS.ui_cpu={"src": "assets/ui_cpu.webp?v=1", "w": 65, "h": 30};
@@ -919,8 +919,7 @@ function createRoom(keep,tries){
   p.on('open',()=>{if(NET.peer!==p||NET.conn)return;clearTimeout(NET.wait);opened=true;
     try{sessionStorage.setItem('dom_room',JSON.stringify({c:code,t:Date.now()}))}catch(e){}
     const link=location.origin+location.pathname+'?sala='+code;
-    const cp=btn('Copiar link',()=>copyCode(link,cp,'Copiar link'));
-    panel('TU RETO ESTÁ LISTO',[el('p','Mandale este link a tu amigo. Al abrirlo entra directo a tu sala.'),cp,btn('Mandar por WhatsApp',()=>{open('https://wa.me/?text='+encodeURIComponent('Te reto a pelear en Democracia o Muerte 🥊 Entrá acá: '+link),'_blank')}),el('div',code,'code'),el('p','Esperando que se una…','small'),btn('Cancelar',openOnline)])});
+    panel('TU RETO ESTÁ LISTO',[el('p','Mandale este link a tu amigo. Al abrirlo entra directo a tu sala.'),btn('Mandar por WhatsApp',()=>{open('https://wa.me/?text='+encodeURIComponent('Te reto a pelear en Democracia o Muerte 🥊 Entrá acá: '+link),'_blank')}),el('div',code,'code'),el('p','Esperando que se una…','small'),btn('Cancelar',openOnline)])});
   p.on('connection',c=>{
     if(NET.peer!==p)return;
     if(NET.conn){c.on('open',()=>{c.send({t:'full',n:1});setTimeout(()=>c.close(),500)});return}
