@@ -689,7 +689,7 @@ function drawSelect(){
     g.beginPath();g.moveTo(30,by+62);g.lineTo(548,by+52);g.lineTo(548,by+62);g.lineTo(28,by+72);g.fill();
     label('ui_n_'+cur,290,by+44-ASSETS['ui_n_'+cur].h/2);
   }else if(rv){text('RIVAL AL AZAR',300,330,34,'#ffe25a');text('Una sorpresa entre los',300,376,18);text('rivales que podés elegir',300,402,18)}
-  else{text('JUGAR EN LÍNEA',300,330,34,'#ffe25a');text('Uno contra uno, cada quien',300,376,18);text('en su dispositivo',300,402,18)}
+  else{text('RETAR A UN AMIGO',300,330,34,'#ffe25a');text('Uno contra uno, cada quien',300,376,18);text('en su dispositivo',300,402,18)}
   /* right: portrait grid */
   ROSTER.forEach((r,i)=>{
     const[x,y]=CELL(i),c=CH[r.id],sel_=i===menu,lock=!rv&&r.id===blocked,me=rv&&r.id===pend,off=rv&&!me&&!RIVALS[pend].includes(r.id),[sx,sy,ss]=r.c||[0,0,0];
@@ -861,7 +861,7 @@ function netLeave(){
   netReset();netBox.hidden=true;leaveBtn.hidden=true;if(document.activeElement)document.activeElement.blur();
   blocked=null;mode='title';F=[];shots=[];fx=[];shake=0;showTouch(true);cv.focus();
 }
-function netFail(msg){netReset();lobby();panel('JUGAR EN LÍNEA',[el('p',msg),btn('Volver',openOnline),btn('Menú principal',netLeave)])}
+function netFail(msg){netReset();lobby();panel('RETAR A UN AMIGO',[el('p',msg),btn('Volver',openOnline),btn('Menú principal',netLeave)])}
 function openOnline(){
   netReset();lobby();
   panel('RETAR A UN AMIGO',[
@@ -911,7 +911,7 @@ function lagLine(){const p=el('p',lagText(),'small');p.id='lag';return p}
 /* ----- room creator (J1) ----- */
 function createRoom(keep,tries){
   netReset();NET.role='host';
-  panel('JUGAR EN LÍNEA',[el('p','Creando la sala…'),btn('Cancelar',openOnline)]);
+  panel('RETAR A UN AMIGO',[el('p','Creando la sala…'),btn('Cancelar',openOnline)]);
   const code=keep||Array.from({length:5},()=>ABC[Math.random()*ABC.length|0]).join('');
   const p=NET.peer=new Peer(PREFIX+code,PEER_OPTS);
   NET.wait=setTimeout(()=>{if(NET.peer===p)netFail('No se pudo conectar con el servidor. Revisá tu internet e intentá de nuevo.')},15000);
