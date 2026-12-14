@@ -264,8 +264,8 @@ const RIVALS={s:['p','h','t'],m:['p','h','t'],r:['p','h','t'],h:['s','m','r','t'
 const RIVAL_DEFAULT={s:'p',m:'p',r:'p',h:'r',p:'s',t:'p'};
 function rivalFor(hero){const o=RIVALS[hero];return o[Math.random()*o.length|0]}   // 'Rival al azar': any of the characters this one can pick
 function pickRival(hero){pend=hero;mode='rival';menu=ROSTER.findIndex(r=>r.id===RIVAL_DEFAULT[hero])}   // hero chosen -> now the rival (against the CPU)
-function pickStage(hero,online,rival){pend=hero;pendRival=rival||rivalFor(hero);pendOnline=!!online;sel=Math.min(stg,NSEL-1);mode='stage';pop={t0:0,st:2}}   // hero chosen -> now the stage
-function leaveOver(){mode='title';if(CRUX>=0&&!pendOnline&&!STAGES[stg].special)pop={t0:0,st:1,open:performance.now()}}   // after a match: the new-level pop-up
+function pickStage(hero,online,rival){pend=hero;pendRival=rival||rivalFor(hero);pendOnline=!!online;sel=STAGES[stg].hidden?0:Math.min(stg,NSEL-1);mode='stage';pop={t0:0,st:2}}   // hero chosen -> now the stage
+function leaveOver(){mode='title';if(CRUX>=0&&!pendOnline&&!STAGES[stg].special&&!STAGES[stg].hidden)pop={t0:0,st:1,open:performance.now()}}   // after a match: the new-level pop-up
 function confirmStage(){setStage(sel);start(pend,pendRival,pendOnline)}
 function confirmHero(i){
   if(mode==='rival'){
