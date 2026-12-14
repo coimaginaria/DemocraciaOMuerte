@@ -130,6 +130,16 @@ ASSETS.stage_rotonda={"src": "assets/stage_rotonda.webp?v=1", "w0": 1413};
 ASSETS.stage_ojo={"src": "assets/stage_ojo.webp?v=1", "w0": 967};
 /*CRUX*/
 ASSETS.stage_crux={"src": "assets/stage_crux.webp?v=1", "w0": 1234};
+/*PICHITAS*/
+ASSETS.v_idle={"src": "assets/v_idle.webp?v=1", "w": 196, "h": 245, "n": 1, "ax": 82.5, "ay": 241.0, "anchors": [[82.5, 241.0]]};
+ASSETS.v_walk={"src": "assets/v_walk.webp?v=1", "w": 189, "h": 248, "n": 2, "ax": 80.0, "ay": 244.0, "anchors": [[80.0, 244.0], [74.0, 244.0]]};
+ASSETS.v_jump={"src": "assets/v_jump.webp?v=1", "w": 203, "h": 219, "n": 1, "ax": 71.0, "ay": 215.0, "anchors": [[71.0, 215.0]]};
+ASSETS.v_hurt={"src": "assets/v_hurt.webp?v=1", "w": 266, "h": 240, "n": 1, "ax": 111.0, "ay": 236.0, "anchors": [[111.0, 236.0]]};
+ASSETS.v_launched={"src": "assets/v_launched.webp?v=1", "w": 258, "h": 231, "n": 1, "ax": 157.0, "ay": 227.0, "anchors": [[157.0, 227.0]]};
+ASSETS.v_tray={"src": "assets/v_tray.webp?v=1", "w": 254, "h": 265, "n": 3, "ax": 138.5, "ay": 261.0, "anchors": [[138.5, 261.0], [92.5, 261.0], [125.0, 261.0]]};
+ASSETS.v_special={"src": "assets/v_special.webp?v=1", "w": 284, "h": 263, "n": 3, "ax": 132.0, "ay": 259.0, "anchors": [[132.0, 259.0], [141.0, 259.0], [112.0, 259.0]]};
+/*CACCO*/
+ASSETS.stage_cacco={"src": "assets/stage_cacco.webp?v=1", "w0": 1646};
 /*NARCO*/
 ASSETS.x_idle={"src": "assets/x_idle.webp?v=1", "w": 171, "h": 227, "n": 1, "ax": 95.5, "ay": 223, "anchors": [[95.5, 223]]};
 ASSETS.x_walk={"src": "assets/x_walk.webp?v=1", "w": 159, "h": 227, "n": 2, "ax": 92.5, "ay": 223, "anchors": [[92.5, 223], [96.5, 223]]};
@@ -162,11 +172,12 @@ let SC=.75,CS=1,N=[],narcoDone=false,narcoAt=10,copAt=10;const W=1280,H=720,GRAV
 const foes=f=>[...F,...N].filter(t=>t!==f&&t.out<=0&&t.stocks>0&&!(f.c.cop&&(t.c.cop||t===F[1]))&&!(t.c.cop&&f===F[1]));   // everyone against everyone
 const IMG={};
 let loaded=0;const allKeys=Object.keys(ASSETS).filter(k=>ASSETS[k].src);   // r_swing is timing data, not a picture
-const LAZY=allKeys.filter(k=>/^stage_/.test(k)),keys=allKeys.filter(k=>!LAZY.includes(k));   // menu shows the first stage ('stage'); the other 7 stages arrive in the background
+const LAZY=allKeys.filter(k=>/^stage_/.test(k)&&k!=='stage_cacco'),keys=allKeys.filter(k=>!LAZY.includes(k));   // menu shows the first stage ('stage'); the other 7 stages arrive in the background
 function loadImg(k,done){const i=new Image();let tries=0;i.onload=done;i.onerror=()=>{if(tries++<2)setTimeout(()=>{i.src=ASSETS[k].src+'&r='+tries},800*tries)};i.src=ASSETS[k].src;IMG[k]=i}
 const stageReady=n=>{const im=IMG[STAGES[n].img];return !!(im&&im.complete&&im.naturalWidth)};
 let lazyStarted=false;function startLazy(){if(lazyStarted)return;lazyStarted=true;LAZY.forEach(k=>loadImg(k,()=>{}))}
-keys.forEach(k=>loadImg(k,()=>{loaded++;if(loaded>=keys.length)startLazy()}));
+const BOOT=!/[?&]menu\b/.test(location.search);   // the game opens straight on La Cacco (Señora de Purral vs Pichitas); add ?menu to the address for the usual title screen
+keys.forEach(k=>loadImg(k,()=>{loaded++;if(loaded>=keys.length){startLazy();if(BOOT)startCacco()}}));
 
 /* ---------- stage geometry ---------- */
 const STAGES=[   // fy = floor line, l/r = edges, all in pixels of the stage picture
@@ -181,7 +192,8 @@ const STAGES=[   // fy = floor line, l/r = edges, all in pixels of the stage pic
  {name:'Crucitas',img:'stage_crux',sky:'sky',w:960,fy:578,l:30,r:1205,cs:.75,narcos:true,special:true,   // open-pit mine: terraces down both sides, no floor: the turquoise pool in the middle is instant death; you respawn on the highest terrace
   plats:[{x0:15,x1:320,y:250,wall:'l'},{x0:95,x1:400,y:324,wall:'l'},{x0:170,x1:470,y:387,wall:'l'},{x0:210,x1:510,y:457,wall:'l'},{x0:265,x1:566,y:520,wall:'l'},
          {x0:914,x1:1219,y:250,wall:'r'},{x0:834,x1:1139,y:324,wall:'r'},{x0:764,x1:1064,y:387,wall:'r'},{x0:724,x1:1024,y:457,wall:'r'},{x0:668,x1:969,y:520,wall:'r'}],
-  pit:{x0:566,x1:668,y:560,topL:300,topR:934,topY:250}}];   // w = drawn width; plats = the pyramid's tiers + the crashed 4Runner's roof: you pass up through them and land on top, ↓ drops you down one tier
+  pit:{x0:566,x1:668,y:560,topL:300,topR:934,topY:250}},
+ {name:'La Cacco',img:'stage_cacco',sky:'sky',w:1120,fy:565,l:60,r:1590,hidden:true}];   // hidden: not in the grid and not the pop-up; the game opens straight on it   // w = drawn width; plats = the pyramid's tiers + the crashed 4Runner's roof: you pass up through them and land on top, ↓ drops you down one tier
 const STW=960, STX=(W-STW)/2, FLOOR=530;
 let stg=0,STK,STY,LEFT,RIGHT,PLS=[],PIT=null;
 function stageGeom(i){const s=STAGES[i],w=s.w||STW,k=w/ASSETS[s.img].w0;return{w,k,x:(W-w)/2,y:FLOOR-s.fy*k}}
@@ -213,6 +225,9 @@ const CH={
  t:{name:'TÍO PECHO',short:'TÍO PECHO',color:'#8bd45a',speed:300,jump:750,weight:1.0,
     attack:{sheet:'brick',times:[.08,.06,.1,.09,.07],active:[2,3],reach:[20,175],dmg:8,kb:330,scale:5.0},
     special:{label:'PLATA O PLOMO',cd:3}},
+ v:{name:'PICHITAS',short:'PICHITAS',color:'#a45cff',speed:290,jump:740,weight:1.1,   // the Superintendent of La Cacco: fixed villain, never selectable
+    attack:{sheet:'tray',times:[.17,.09,.15],active:[1,1],reach:[20,175],dmg:9,kb:340,scale:5.0},
+    special:{label:'PICHITAS!!!',cd:6}},
  x:{name:'NARCO',short:'NARCO',color:'#ff9a3c',speed:270,jump:720,weight:.75,npc:1,
     attack:{sheet:'pick',times:[.12,.1,.08,.09,.1,.1],active:[3,3],reach:[20,150],dmg:8,kb:330,scale:4.6},special:null},
  y:{name:'NARCO',short:'NARCO',color:'#4fb8c8',speed:270,jump:720,weight:.75,npc:1,
@@ -276,11 +291,12 @@ function stageAt(e){
   const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
   return STAGES.slice(0,NSEL).findIndex((s,i)=>x>=SX(i)&&x<=SX(i)+TW&&y>=SY(i)&&y<=SY(i)+TH+46);
 }
-const NSEL=STAGES.filter(s=>!s.special).length,CRUX=STAGES.findIndex(s=>s.special);   // the special stage (Crucitas) is not in the grid: it comes as a pop-up
+const NSEL=STAGES.filter(s=>!s.special&&!s.hidden).length,CRUX=STAGES.findIndex(s=>s.special);   // the special stage (Crucitas) is not in the grid: it comes as a pop-up
 let pop={t0:0,st:2};   // st: 0 waiting, 1 open, 2 closed for this visit
 const PB={x:W/2-330,y:105,w:660,h:510},PLAY=[W/2-240,105+400,220,50],CLOSE=[W/2+20,105+400,220,50];
 const TW=200,TH=112,GAPX=24,ROW=4;   // stage cards: two rows (ROW per row, the last row centred)
 const SX=i=>{const r=Math.floor(i/ROW),cnt=Math.min(ROW,NSEL-r*ROW),c=i-r*ROW;return (W-(cnt*TW+(cnt-1)*GAPX))/2+c*(TW+GAPX)},SY=i=>140+Math.floor(i/ROW)*(TH+78);
+function startCacco(){if(mode!=='title'||pend||F.length)return;setStage(STAGES.findIndex(s=>s.name==='La Cacco'));start('s','v',false)}
 function start(hero,rival,online){
   F=[new Fighter(hero,430,1,false),new Fighter(rival,850,-1,!online)];
   shots=[];fx=[];shake=0;winner=null;mode='fight';time=0;hitstop=0;N=[];narcoDone=false;narcoAt=10;copAt=10;
@@ -366,7 +382,7 @@ function think(f,o,dt){
   if(a.t<=0){a.t=.18+Math.random()*.22;const r=Math.random();
     a.in={move:dist>115&&r<.82?Math.sign(dx):(r>.93?-Math.sign(dx):0),
       attack:dist<150&&Math.abs(dy)<110&&r<.55,
-      special:!!f.c.special&&f.cool<=0&&dist>(f.id==='r'?60:170)&&dist<(f.id==='r'?225:420)&&Math.abs(dy)<90&&r<.22,
+      special:!!f.c.special&&f.cool<=0&&dist>(f.id==='r'||f.id==='v'?60:170)&&dist<(f.id==='r'?225:f.id==='v'?260:420)&&Math.abs(dy)<90&&r<.22,
       jump:(dy<(PLS.length?-45:-90)&&r<.35)||r>.97,
       drop:PLS.length>0&&f.ground&&f.y<FLOOR-5&&dy>45&&r<.5}}   // up on the raised deck with the rival below: step down
   if(dist<150&&!f.busy)f.face=Math.sign(dx)||f.face;
@@ -420,7 +436,8 @@ function startSpecial(f){
   if(f.cool>0)return;f.state='special';f.t=0;f.hit=false;f.fired=false;f.cool=f.c.special.cd;f.sf=-1;f.q=null;
   if(f.c.special.label)fx.push({k:'label',x:f.x,y:f.y-215*CS,t:0,text:'¡'+f.c.special.label+'!',color:f.c.color});
   f.nb=0;
-  if(f.id!=='s'&&f.id!=='h'&&f.id!=='t')tone(180,.7,'sawtooth',.08,260);
+  if(f.id==='v')tone(330,.4,'sawtooth',.12,520);
+  else if(f.id!=='s'&&f.id!=='h'&&f.id!=='t')tone(180,.7,'sawtooth',.08,260);
 }
 function update(dt){
   time+=dt;shake=Math.max(0,shake-dt*40);
@@ -474,6 +491,12 @@ function update(dt){
       }else if(f.id==='t'){   // Tío Pecho, PLATA O PLOMO: pulls out the cash and throws three bundles in a burst (12 damage in all, like the plate)
         while(f.nb<3&&f.t>.16*(f.nb+1)+.02){const hd=ASSETS.t_hand.p[f.nb];shots.push({k:'bill',own:i,n:f.nb,x:f.x+f.face*hd[0]*SC,y:f.y+hd[1]*SC,vx:f.face*820,dir:f.face,t:0,hit:false});f.nb++;tone(520+f.nb*60,.12,'triangle',.08,300)}
         if(f.t>.72){f.state='idle';f.t=0}
+      }else if(f.id==='v'){   // Pichitas, PICHITAS!!!: shouts, then three quick shank stabs, lunging in on each one
+        while(f.nb<3&&f.t>=.4+.25*f.nb){const n=f.nb++;f.sf=n;f.vx=f.face*420;
+          const x0=f.face>0?f.x+8*CS:f.x-200*CS;
+          for(const t of foes(f))if(overlap({x:x0,y:f.y-175*CS,w:192*CS,h:125*CS},t.box())){damage(t,f.face,n<2?5:7,n<2?150:430,n<2?1.2:4.5);break}
+          tone(700+n*120,.09,'square',.08,-300);shake=Math.max(shake,5)}
+        if(f.t>1.2){f.state='idle';f.t=0}
       }else if(f.id==='r')swing(f,i,o);
       else{
         if(!f.fired&&f.t>.65){f.fired=true;const h={v:false},mom=f.id==='m';
@@ -573,6 +596,7 @@ function drawFighter(f){
     else if(f.id==='h')sprite('h_special',Math.min(3,Math.floor(f.t/.19)),f.x,f.y,f.face,o)
     else if(f.id==='t')sprite('t_special',Math.min(3,Math.floor(f.t/.16)),f.x,f.y,f.face,o)
     else if(f.id==='r')sprite('r_special',Math.max(0,f.sf),f.x,f.y,f.face,o);
+    else if(f.id==='v'){const j=f.t<.4?(Math.random()-.5)*8:0;sprite('v_special',f.sf<0?0:(f.sf%2===0?1:2),f.x+j,f.y,f.face,o)}
     else{const fr=f.fired?1:0,j=(Math.random()-.5)*(f.fired?7:f.t*8);sprite(p+'grito',fr,f.x+j,f.y,f.face,o)}
   }
   else if(!f.ground)sprite(p+'jump',0,f.x,f.y,f.face,o);
