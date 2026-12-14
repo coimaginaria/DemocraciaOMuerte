@@ -825,7 +825,11 @@ function loop(ts){
 /* ---------- online 1 vs 1 ----------
    The room creator (J1) runs the fight, picks a character and the stage. The person who joins (J2) picks
    their own character; their device only sends the controls and draws what J1's device reports. */
-const PEER_OPTS={};                       // default: free PeerJS cloud (only used to find each other)
+const PEER_OPTS={config:{iceServers:[           // PeerJS cloud only introduces the two players; TURN relays the game when direct link is blocked (mobile data)
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:['turn:free.expressturn.com:3478','turn:free.expressturn.com:3478?transport=tcp'],username:'000000002112723543',credential:'5OJdb0kVOvL+qmLnzoPg91yD4lw='},
+  {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}
+]}};
 const PREFIX='democracia-o-muerte-v1-', ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const FKEYS=['id','x','y','face','state','t','anim','dmg','stocks','out','inv','flash','spin','sf','frame','fired','cool','ground'];
 let LINK_ROOM=(new URLSearchParams(location.search).get('sala')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(LINK_ROOM.length!==5)LINK_ROOM='';
