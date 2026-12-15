@@ -83,6 +83,7 @@ if(/^https?:/.test(location.protocol)){var _g=document.createElement('script');_
 <div id="net" hidden></div>
 <div id="rot"><svg viewBox="-36 0 192 120" aria-hidden="true"><g class="ph"><rect x="38" y="14" width="44" height="92" rx="8" fill="#14091e" stroke="#fff" stroke-width="5"/><rect x="45" y="26" width="30" height="62" fill="#2b1b45"/><circle cx="60" cy="97" r="3.5" fill="#fff"/></g><g fill="#ffe25a"><path transform="translate(-34 0)" d="M2 60 L16 48 L16 55 L24 55 L24 65 L16 65 L16 72 Z"/><path transform="translate(34 0)" d="M118 60 L104 48 L104 55 L96 55 L96 65 L104 65 L104 72 Z"/></g></svg><div>Girá el teléfono<small>Este juego se juega en horizontal</small></div></div>
 <button id="rev" type="button" hidden>REVANCHISMO</button>
+<div id="toast" hidden style="position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#000c;color:#fff;border:2px solid #fff;padding:10px 18px;font:bold 16px system-ui,sans-serif;text-align:center;max-width:90vw"></div>
 <div id="revnote"></div>
 <div id="revpop" hidden><div><h2>¡REVANCHISMO!</h2><p>Tu rival te pide la revancha.<br>¿Aceptás?</p><button class="ok" id="revok" type="button">Aceptar</button><button class="no" id="revno" type="button">Ahora no</button></div></div>
 <button id="leave" type="button" hidden>Salir de la partida en línea</button>
@@ -1094,13 +1095,14 @@ function revMsg(m){
     if(NET.revMine){if(NET.role==='host')revStart();else{NET.revMine=false;NET.revOk=true;NET.revT=0}}   // we both asked: that's a yes
     else NET.revIn=true;
   }else if(m.t==='revok'){if(NET.role==='host'&&NET.revMine)revStart()}
-  else if(m.t==='revno'){NET.revMine=false;NET.revNo=performance.now()}
+  else if(m.t==='revno'){NET.revMine=false;netLeave();toast('Tu rival no quiso la revancha. Volvemos al menú.')}   // a turned-down rematch ends the online session for both
 }
 function revAccept(){
   if(!NET.revIn||mode!=='over')return;NET.revIn=false;
   if(NET.role==='host')revStart();else{NET.revOk=true;NET.revT=0}
 }
-function revDecline(){NET.revIn=false;NET.revDecl=performance.now();for(let i=0;i<3;i++)setTimeout(()=>send({t:'revno'}),i*400)}
+function revDecline(){NET.revIn=false;NET.revDecl=performance.now();for(let i=0;i<3;i++)setTimeout(()=>send({t:'revno'}),i*150);setTimeout(()=>{if(NET.role){netLeave();toast('Rechazaste la revancha. Volvemos al menú.')}},600)}
+let toastT=0;function toast(t){const d=document.getElementById('toast');d.textContent=t;d.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>d.hidden=true,4000)}
 revBtn.onclick=()=>{if(NET.role&&mode==='over'&&!NET.revMine&&!NET.revIn){NET.revMine=true;NET.revNo=0;NET.revT=performance.now();send({t:'rev'})}};
 document.getElementById('revok').onclick=revAccept;
 document.getElementById('revno').onclick=revDecline;
