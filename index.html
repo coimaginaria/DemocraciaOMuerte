@@ -310,7 +310,7 @@ let pop={t0:0,st:2};   // st: 0 waiting, 1 open, 2 closed for this visit
 const PB={x:W/2-330,y:105,w:660,h:510},PLAY=[W/2-240,105+400,220,50],CLOSE=[W/2+20,105+400,220,50];
 const TW=200,TH=112,GAPX=24,ROW=4;   // stage cards: two rows (ROW per row, the last row centred)
 const SX=i=>{const r=Math.floor(i/ROW),cnt=Math.min(ROW,NSEL-r*ROW),c=i-r*ROW;return (W-(cnt*TW+(cnt-1)*GAPX))/2+c*(TW+GAPX)},SY=i=>140+Math.floor(i/ROW)*(TH+78);
-function startCacco(){if(mode!=='title'||pend||F.length)return;setStage(STAGES.findIndex(s=>s.name==='La Cacco'));start('s','v',false)}
+function startCacco(){if(mode!=='title'||pend||F.length)return;setStage(STAGES.findIndex(s=>s.name==='La Cacco'));start('s','v',false);for(const f of F){f.stocks=1;f.maxS=1}}   // La Cacco: one life each
 function start(hero,rival,online){
   F=[new Fighter(hero,430,1,false),new Fighter(rival,850,-1,!online)];
   shots=[];fx=[];shake=0;winner=null;mode='fight';time=0;hitstop=0;N=[];narcoDone=false;narcoAt=10;copAt=10;
@@ -818,7 +818,7 @@ function drawHUD(){
     text(f.c.short+(f.cpu?' (CPU)':''),x+10,y+26,18,'#fff','left');
     const hot=Math.min(1,f.dmg/120);
     text(Math.round(f.dmg)+'%',x+288,y+55,40,`rgb(255,${Math.round(255-200*hot)},${Math.round(255-230*hot)})`,'right');
-    for(let s=0;s<3;s++){g.fillStyle=s<f.stocks?f.c.color:'#ffffff30';g.beginPath();g.arc(x+22+s*28,y+52,10,0,7);g.fill()}
+    for(let s=0;s<(f.maxS||3);s++){g.fillStyle=s<f.stocks?f.c.color:'#ffffff30';g.beginPath();g.arc(x+22+s*28,y+52,10,0,7);g.fill()}
     g.fillStyle='#ffffff30';g.fillRect(x+12,y+72,150,8);g.fillStyle=f.cool>0?'#8a8a9a':'#ffe25a';g.fillRect(x+12,y+72,150*(1-f.cool/f.c.special.cd),8);
   });
 }
