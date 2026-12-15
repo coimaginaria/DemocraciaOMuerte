@@ -1086,7 +1086,14 @@ function netOverlay(){
 leaveBtn.onclick=netLeave;
 /* REVANCHISMO: same two fighters, same stage. Either player can ask; the other gets a pop-up to accept (or not). The host restarts the match. */
 const revBtn=document.getElementById('rev'),revNote=document.getElementById('revnote'),revPop=document.getElementById('revpop');
-function revStart(){NET.revMine=NET.revIn=NET.revOk=false;settle();setStage(stg);start(pend,pendRival,true)}   // host only
+let revBag=[];
+function revNextStage(){   // a different stage each rematch, random, no repeats until every normal stage has been used
+  const all=STAGES.map((s,i)=>i).filter(i=>!STAGES[i].special&&!STAGES[i].hidden);
+  revBag=revBag.filter(i=>i!==stg&&all.includes(i));
+  if(!revBag.length)revBag=all.filter(i=>i!==stg).sort(()=>Math.random()-.5);
+  return revBag.pop();
+}
+function revStart(){NET.revMine=NET.revIn=NET.revOk=false;settle();setStage(revNextStage());start(pend,pendRival,true)}   // host only
 function revMsg(m){
   if(mode!=='over')return;
   if(m.t==='rev'){
