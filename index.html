@@ -914,8 +914,7 @@ function netFail(msg){netReset();lobby();panel('RETAR A UN AMIGO',[el('p',msg),b
 function openOnline(){
   netReset();lobby();
   panel('RETAR A UN AMIGO',[
-    el('p','Uno contra uno, cada quien en su dispositivo. Creás el reto, le mandás el link y listo. Cada quien elige su personaje; quien crea el reto elige el escenario.'),
-    btn('Crear reto',()=>createRoom()),btn('Tengo un código',()=>joinScreen()),btn('Volver',netLeave)]);
+    btn('Crear reto',()=>createRoom()),btn('Volver',netLeave)]);
 }
 
 /* ----- messages ----- */
@@ -969,7 +968,7 @@ function createRoom(keep,tries){
   p.on('open',()=>{if(NET.peer!==p||NET.conn)return;clearTimeout(NET.wait);opened=true;
     try{sessionStorage.setItem('dom_room',JSON.stringify({c:code,t:Date.now()}))}catch(e){}
     const link=location.origin+location.pathname+'?sala='+code;
-    panel('TU RETO ESTÁ LISTO',[el('p','Mandale este link a tu amigo. Al abrirlo entra directo a tu sala.'),btn('Mandar por WhatsApp',()=>{open('https://wa.me/?text='+encodeURIComponent('Te reto a pelear en Democracia o Muerte 🥊 Entrá acá: '+link),'_blank')}),el('div',code,'code'),el('p','Esperando que se una…','small'),btn('Cancelar',openOnline)])});
+    panel('TU RETO ESTÁ LISTO',[el('p','Mandale la invitación por WhatsApp y volvé a esta pantalla. Cuando tu amigo la abra, la pelea empieza.'),btn('Mandar por WhatsApp',()=>{open('https://wa.me/?text='+encodeURIComponent('Te reto a pelear en Democracia o Muerte 🥊 Entrá acá: '+link),'_blank')}),btn('Cancelar',openOnline)])});
   p.on('connection',c=>{
     if(NET.peer!==p)return;
     if(NET.conn){c.on('open',()=>{c.send({t:'full',n:1});setTimeout(()=>c.close(),500)});return}
@@ -1005,10 +1004,10 @@ function hostPick(){
 function netPick(id){
   if(NET.role==='host'){
     NET.hid=id;NET.waitG=true;lobby();reliable({t:'host',id,r:NET.round});
-    panel('¡CONECTADOS!',[el('p','Esperando que la otra persona elija su personaje…'),lagLine(),btn('Salir',netLeave)]);
+    panel('¡CONECTADOS!',[el('p','Tu rival está eligiendo personaje…'),btn('Salir',netLeave)]);
   }else if(NET.role==='guest'){
     NET.gst='done';lobby();reliable({t:'g',id,r:NET.gr});
-    panel('¡CONECTADOS!',[el('p','Esperando que quien creó la sala elija el escenario…'),lagLine(),btn('Salir',netLeave)]);
+    panel('¡CONECTADOS!',[el('p','Eligiendo escenario de batalla…'),btn('Salir',netLeave)]);
   }
 }
 function guestSelect(){
@@ -1051,7 +1050,7 @@ function joinRoom(code){
 }
 function guestWait(){
   lobby();
-  panel('¡CONECTADOS!',[el('p','Cada quien elige su personaje.'),el('p','Esperando que quien creó la sala elija el suyo…'),lagLine(),btn('Salir',netLeave)]);
+  panel('¡CONECTADOS!',[el('p','Eligiendo personajes…'),btn('Salir',netLeave)]);
 }
 function applySnap(d){
   if(d.r<NET.gr)return;   // leftovers from the previous round
@@ -1082,7 +1081,7 @@ function drawLobby(){
 }
 function netOverlay(){
   const show=!!NET.role&&mode==='over';if(leaveBtn.hidden===show)leaveBtn.hidden=!show;revUI();
-  if(NET.role==='guest'&&mode==='fight'&&performance.now()-NET.lastSnap>1500)text('Esperando al otro jugador…',W/2,180,30,'#ffe25a');
+  
 }
 leaveBtn.onclick=netLeave;
 /* REVANCHISMO: same two fighters, same stage. Either player can ask; the other gets a pop-up to accept (or not). The host restarts the match. */
